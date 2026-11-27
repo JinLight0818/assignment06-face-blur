@@ -1,0 +1,82 @@
+{
+  "frames_total": 2482,
+  "frames_zero_faces": 736,
+  "frames_multi_faces": 783,
+  "max_outside_changed_px": 0,
+  "total_feature_outside": {
+    "eyes": 0,
+    "brows": 0,
+    "nose": 0,
+    "lips": 0
+  },
+  "comparisons": [
+    {
+      "frame_idx": 270,
+      "time_sec": 9.009,
+      "faces": 1,
+      "rect_pixels": 451328,
+      "contour_pixels": 360348,
+      "background_saved_pixels": 90980,
+      "background_saved_pct": 20.16,
+      "outside_changed_pixels": 0,
+      "outside_total_pixels": 561252,
+      "outside_feature_hits": {
+        "eyes": 0,
+        "brows": 0,
+        "nose": 0,
+        "lips": 0
+      }
+    },
+    {
+      "frame_idx": 480,
+      "time_sec": 16.016,
+      "faces": 2,
+      "rect_pixels": 150468,
+      "contour_pixels": 123291,
+      "background_saved_pixels": 27177,
+      "background_saved_pct": 18.06,
+      "outside_changed_pixels": 0,
+      "outside_total_pixels": 798309,
+      "outside_feature_hits": {
+        "eyes": 0,
+        "brows": 0,
+        "nose": 0,
+        "lips": 0
+      }
+    },
+    {
+      "frame_idx": 1500,
+      "time_sec": 50.05,
+      "faces": 3,
+      "rect_pixels": 72164,
+      "contour_pixels": 59369,
+      "background_saved_pixels": 12795,
+      "background_saved_pct": 17.73,
+      "outside_changed_pixels": 0,
+      "outside_total_pixels": 862231,
+      "outside_feature_hits": {
+        "eyes": 0,
+        "brows": 0,
+        "nose": 0,
+        "lips": 0
+      }
+    },
+    {
+      "frame_idx": 1950,
+      "time_sec": 65.065,
+      "faces": 6,
+      "rect_pixels": 23727,
+      "contour_pixels": 19203,
+      "background_saved_pixels": 4524,
+      "background_saved_pct": 19.07,
+      "outside_changed_pixels": 0,
+      "outside_total_pixels": 902397,
+      "outside_feature_hits": {
+        "eyes": 0,
+        "brows": 0,
+        "nose": 0,
+        "lips": 0
+      }
+    }
+  ]
+}

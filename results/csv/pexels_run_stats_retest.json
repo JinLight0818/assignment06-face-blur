@@ -1,0 +1,43 @@
+{
+  "input": "/home/jinlight/Documents/TDB/assignment06_qa/input.mp4",
+  "output": "/home/jinlight/Documents/TDB/assignment06_qa/output_retest.mp4",
+  "mode": "contour",
+  "detector": "hybrid",
+  "writer_backend": "ffmpeg",
+  "num_faces_limit": 10,
+  "blur_factor": 1.8,
+  "feather_frac": 0.08,
+  "input_width": 1280,
+  "input_height": 720,
+  "input_fps": 25.0,
+  "input_fps_fraction": "25/1",
+  "input_has_audio": false,
+  "output_width": 1280,
+  "output_height": 720,
+  "output_fps": 25.0,
+  "output_has_audio": false,
+  "frames_read": 200,
+  "frames_written": 200,
+  "input_duration_sec": 8.0,
+  "output_duration_sec": 8.0,
+  "total_face_instances": 1000,
+  "face_count_histogram": {
+    "5": 200
+  },
+  "source_counts": {
+    "yunet_fallback": 713,
+    "yunet_roi": 287
+  },
+  "total_mask_pixels": 2988009,
+  "total_rect_pixels": 4145050,
+  "outside_mask_verified": true,
+  "max_outside_pixels_changed": 0,
+  "outside_feature_hits": {
+    "eyes": 0,
+    "brows": 0,
+    "nose": 0,
+    "lips": 0
+  },
+  "elapsed_sec": 28.47,
+  "processing_fps": 7.03
+}

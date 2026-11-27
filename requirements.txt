@@ -1,0 +1,7 @@
+# Tested on Linux with Python 3.14.4
+# Optional system dependency for H.264 MP4 output: ffmpeg / ffprobe (sudo apt install ffmpeg)
+mediapipe==1.2.3
+opencv-contrib-python==4.14.0.94
+numpy==2.5.5
+matplotlib==3.11.2
+pillow==13.0.0

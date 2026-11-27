@@ -1,0 +1,16 @@
+# Virtual environments and Python caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Downloaded raw media and model bundles (see README.md / SOURCES.md to fetch)
+data/raw/
+models/*.task
+models/*.onnx
+
+# Local large / temporary scratch files
+results/local_only/
+*.log
+.env
