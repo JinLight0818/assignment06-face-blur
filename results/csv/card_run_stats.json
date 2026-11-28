@@ -1,0 +1,30 @@
+{
+  "input": "results/local_only/card_input.mp4",
+  "output": "results/videos/card_blur_demo.mp4",
+  "input_width": 1280,
+  "input_height": 720,
+  "input_fps": 25.0,
+  "output_width": 1280,
+  "output_height": 720,
+  "output_fps": 25.0,
+  "frames_read": 173,
+  "frames_written": 173,
+  "output_duration_sec": 6.92,
+  "tracked_frames": 68,
+  "lost_frames": 105,
+  "reselect_events": [
+    135
+  ],
+  "method_counts": {
+    "init": 1,
+    "sift_homography": 41,
+    "lk_optical_flow": 25,
+    "lost_occluded_or_exit": 105,
+    "manual_reanchor": 1
+  },
+  "total_mask_pixels": 1063723,
+  "total_rect_pixels": 1872393,
+  "outside_mask_verified": true,
+  "max_outside_pixels_changed": 0,
+  "elapsed_sec": 13.46
+}

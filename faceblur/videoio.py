@@ -27,6 +27,48 @@ class VideoMetadata:
     duration_sec: float
 
 
+def validate_model_and_output_paths(
+    output_path: Path,
+    model_path: Path,
+    yunet_path: Path | None = None,
+    use_hybrid: bool = True,
+    allow_existing_output: bool = True,
+) -> None:
+    """Validate model files and output video path with explicit error messages."""
+    if not model_path.exists():
+        raise FileNotFoundError(f"FaceLandmarker model file is missing: '{model_path}'")
+    if model_path.is_dir() or model_path.stat().st_size == 0:
+        raise ValueError(f"FaceLandmarker model file is invalid or empty: '{model_path}'")
+
+    if use_hybrid:
+        if yunet_path is None or not yunet_path.exists():
+            raise FileNotFoundError(f"YuNet model file is missing for hybrid mode: '{yunet_path}'")
+        if yunet_path.is_dir() or yunet_path.stat().st_size == 0:
+            raise ValueError(f"YuNet model file is invalid or empty: '{yunet_path}'")
+
+    if output_path.exists() and output_path.is_dir():
+        raise IsADirectoryError(
+            f"Output path points to an existing directory, expected a video file: '{output_path}'"
+        )
+    if not allow_existing_output and output_path.exists():
+        raise FileExistsError(
+            f"Output file already exists (refusing to overwrite; pass --overwrite or use a new path): '{output_path}'"
+        )
+
+    parent = output_path.parent
+    if parent.exists() and not parent.is_dir():
+        raise NotADirectoryError(
+            f"Cannot create output directory because parent is a file: '{parent}' (for '{output_path}')"
+        )
+    try:
+        parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise OSError(f"Cannot create output directory for '{output_path}': {exc}") from exc
+
+    if not os.access(parent, os.W_OK):
+        raise PermissionError(f"Output directory is not writable: '{parent}' (for '{output_path}')")
+
+
 def validate_io_paths(
     input_path: Path,
     output_path: Path,
@@ -42,38 +84,17 @@ def validate_io_paths(
     if not os.access(input_path, os.R_OK):
         raise PermissionError(f"Input video is not readable: '{input_path}'")
 
-    if not model_path.exists():
-        raise FileNotFoundError(f"FaceLandmarker model file is missing: '{model_path}'")
-    if model_path.is_dir() or model_path.stat().st_size == 0:
-        raise ValueError(f"FaceLandmarker model file is invalid or empty: '{model_path}'")
-
-    if use_hybrid:
-        if yunet_path is None or not yunet_path.exists():
-            raise FileNotFoundError(f"YuNet model file is missing for hybrid mode: '{yunet_path}'")
-        if yunet_path.is_dir() or yunet_path.stat().st_size == 0:
-            raise ValueError(f"YuNet model file is invalid or empty: '{yunet_path}'")
-
     if input_path.resolve() == output_path.resolve():
         raise ValueError(
             f"Refusing to overwrite input video '{input_path}' with output path '{output_path}'."
         )
-    if output_path.exists() and output_path.is_dir():
-        raise IsADirectoryError(
-            f"Output path points to an existing directory, expected a video file: '{output_path}'"
-        )
-
-    parent = output_path.parent
-    if parent.exists() and not parent.is_dir():
-        raise NotADirectoryError(
-            f"Cannot create output directory because parent is a file: '{parent}' (for '{output_path}')"
-        )
-    try:
-        parent.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        raise OSError(f"Cannot create output directory for '{output_path}': {exc}") from exc
-
-    if not os.access(parent, os.W_OK):
-        raise PermissionError(f"Output directory is not writable: '{parent}' (for '{output_path}')")
+    validate_model_and_output_paths(
+        output_path=output_path,
+        model_path=model_path,
+        yunet_path=yunet_path,
+        use_hybrid=use_hybrid,
+        allow_existing_output=True,
+    )
 
 
 def probe_video(path: Path) -> VideoMetadata:
@@ -288,6 +309,8 @@ class VideoWriterWrapper:
                 except BrokenPipeError:
                     pass
             stderr = self._proc.stderr.read().decode("utf-8", "replace") if self._proc.stderr else ""
+            if self._proc.stderr is not None:
+                self._proc.stderr.close()
             code = self._proc.wait()
             self._proc = None
             if code != 0:

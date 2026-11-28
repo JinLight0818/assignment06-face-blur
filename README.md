@@ -129,7 +129,7 @@ python scripts\download_models.py
 Доорх командыг репогийн үндсэн хавтсаас ажиллуул. Татсан бичлэг `data/raw/` дотор, шинэ видео ба статистик `results/local_only/` дотор хадгалагдана.
 
 ```bash
-# 1. Нэгж тестүүд (6/6 OK — захын зүсэлт, тэг нүүр, давхцал, YuNet fallback, хазгай хүрээ шүүлт, CLI алдаанууд)
+# 1. Нэгж тестүүд (9/9 OK — захын зүсэлт, тэг нүүр, давхцал, YuNet fallback, хазгай хүрээ шүүлт, вебкамер ба бодит цагийн pacing, бүсийн дагалт)
 python -m unittest discover -s tests -v
 
 # 2. Pexels 9365381 бичлэгийн 2–10 с хэсгийг бэлтгэж боловсруулах жишээ
@@ -160,20 +160,64 @@ python blur_faces.py \
 
 # 4. Буруу оролтын алдаа шалгах жишээ (exit=1)
 python blur_faces.py --input data/raw/does_not_exist.webm --output results/local_only/err.mp4
+
+# 5. Вебкамераар шууд нүүр бүдгэрүүлэх (q эсвэл Esc дарж зогсооно; гаралт results/local_only/ руу бичигдэнэ)
+.venv/bin/python live_blur.py \
+  --camera 0 \
+  --output results/local_only/my_face_live.mp4 \
+  --verify-outside-mask \
+  --save-stats results/local_only/my_face_live_stats.json
 ```
 
 ### 4.3 Гол файлууд
 
 | Зам | Тайлбар |
 |---|---|
-| [blur_faces.py](blur_faces.py) | Командын мөрийн үндсэн программ (`--input`, `--output`, `--mode`, `--detector`, `--yunet-fallback-threshold`, `--verify-outside-mask`) |
+| [blur_faces.py](blur_faces.py) | Видео файлын нүүр бүдгэрүүлэх CLI (`--input`, `--output`, `--mode`, `--detector`, `--yunet-fallback-threshold`, `--verify-outside-mask`) |
+| [live_blur.py](live_blur.py) | Вебкамераас шууд нүүр бүдгэрүүлэх CLI (`--camera`, `--output`, `--mirror`, бодит цагийн хугацааны тэмдэглэгээтэй бичилт, `q`-ээр хаах) |
+| [blur_regions.py](blur_regions.py) | Нүүрнээс өөр дурын 4 булан бүхий бүсийг дагаж бүдгэрүүлэх CLI (`--quad`, `--quad-at`, `--verify-outside-mask`) |
 | [faceblur/landmarks.py](faceblur/landmarks.py) | MediaPipe `FaceLandmarker`, YuNet ROI, `_contour_covers_yunet_kps`, `_containment_ratio`, `build_yunet_fallback_detection`, Sutherland–Hodgman захын зүсэлт |
-| [faceblur/blur.py](faceblur/blur.py) | Нүүрний хэмжээнд тохирсон Gaussian blur, дотор талын зөөлрүүлэлт, 478/5 цэгийн дотор багталт ба гаднах пиксел шалгалт |
+| [faceblur/region_tracker.py](faceblur/region_tracker.py) | SIFT RANSAC + forward-backward LK урсгал, NCC халхлалт/гаралт шалгалт, 4 булангийн гараар сонгогч |
+| [faceblur/blur.py](faceblur/blur.py) | Нүүр/бүсийн хэмжээнд тохирсон Gaussian blur, дотор талын зөөлрүүлэлт, 478/5 цэгийн дотор багталт ба гаднах пиксел шалгалт |
 | [faceblur/videoio.py](faceblur/videoio.py) | Оролт/загвар/гаралтын замын хамгаалалт, `ffprobe` тулгалт, FFmpeg/OpenCV бичигч |
 | [scripts/download_models.py](scripts/download_models.py) | Албан ёсны `face_landmarker.task` ба `face_detection_yunet_2023mar.onnx` татаж SHA-256 шалгах скрипт |
 | [scripts/make_comparisons.py](scripts/make_comparisons.py) | Өмнөх NASA харьцуулсан зураг, GIF, аудитын CSV үүсгэгч |
 | [scripts/inspect_timeline.py](scripts/inspect_timeline.py) | Гаралтын видеог дахин нээж FPS/кадрын тоо ба тэг/олон нүүртэй мужийг шалгах скрипт |
-| [tests/test_face_blur.py](tests/test_face_blur.py) | 6 нэгж тест (`6/6 OK`) |
+| [tests/test_face_blur.py](tests/test_face_blur.py) | 9 нэгж тест (`9/9 OK` — вебкамер/бодит цагийн pacing, алдааны хамгаалалт ба хавтгай бүс дагах тест орсон) |
 | [results/images/comparison.png](results/images/comparison.png) · [results/gifs/face_blur_demo.gif](results/gifs/face_blur_demo.gif) | Pexels `#75` харьцуулсан зураг ба `0.00–2.96 с` GIF (`output_retest.mp4`-оос) |
+| [results/gifs/webcam_face_blur_evidence.gif](results/gifs/webcam_face_blur_evidence.gif) | Миний вебкамерын бичлэгийн `#153–#199` хэсгийн GIF (`47` кадр, `3.41 с`, `480×360`) |
+| [results/images/card_comparison.png](results/images/card_comparison.png) · [results/gifs/card_blur_demo.gif](results/gifs/card_blur_demo.gif) | Төлбөрийн карт (`#156`) харьцуулсан зураг ба `3.80–6.88 с` GIF |
+| [results/images/board_comparison.png](results/images/board_comparison.png) · [results/gifs/board_blur_demo.gif](results/gifs/board_blur_demo.gif) | Самбарын бичиг (`#67`) харьцуулсан зураг ба `2.00–5.96 с` GIF |
 | [results/csv/pexels_run_stats_baseline.json](results/csv/pexels_run_stats_baseline.json) · [results/csv/pexels_run_stats_retest.json](results/csv/pexels_run_stats_retest.json) | Pexels `200` кадрын суурь болон шинэ хэмжилтийн статистик |
+| [results/csv/card_run_stats.json](results/csv/card_run_stats.json) · [results/csv/board_run_stats.json](results/csv/board_run_stats.json) | Карт болон самбарын статистик (`card_track.csv`, `board_track.csv` хамт) |
 | [requirements.txt](requirements.txt) · [SOURCES.md](SOURCES.md) | Сангуудын хувилбар ба эх сурвалж, лицензийн бүртгэл |
+
+---
+
+## 5. Вебкамераар шууд бүдгэрүүлсэн туршилт
+
+Вебкамерын [live_blur.py](live_blur.py) горимыг би өөрийн бодит вебкамер дээр ажиллуулж, толгойгоо тонгойлгох, хоёр тийш эргүүлэх, халхлах үед нүүрний хүрээний бүдгэрүүлэлт хэрхэн дагаж байгааг шалгасан (`q` дарж бичлэгийг зогсооно, MP4 файл `results/local_only/` дотор хадгалагдана; `--mirror` өгвөл цонх ба гаралтын бичлэг толин чиглэлээр гарна). Камер нээгдэхгүй, загвар дутуу эсвэл гаралтын файл давхар байвал (`--overwrite`-гүй үед) алдаа хэвлээд зогсоно.
+
+![Толгойгоо тонгойлгож, хажуу тийш эргүүлэхэд бүдгэрүүлсэн хэсэг нүүрийг дагаж байгаа нь](results/gifs/webcam_face_blur_evidence.gif)
+
+*Зураг 3. Миний бодит вебкамерын боловсруулсан бичлэгийн `#153–#199` кадраас гаргасан хэсэг (`47` кадр, `3.41 с`, `480×360`): толгойгоо тонгойлгож, хажуу тийш эргүүлэхэд бүдгэрүүлсэн хэсэг нүүрийг дагаж байна.*
+
+Бүтэн вебкамерын туршилтын хязгаарлалт: өмнөх QA шалгалтаар миний нүүр харагдсан `195` кадраас `25`-д нь хурдан эргэлт, хэсэгчилсэн халхлалт, кадрын зах эсвэл огцом өнцгийн үед нүүр тод үлдсэн тул дээрх GIF нь тасралтгүй дагасан хэсгийг харуулна. Анхны бичлэг эхний 5 warmup кадраар (`8.91 fps`) давтамж түгжигдэж удааширч байсан алдааг [live_blur.py](live_blur.py)-д бодит хугацааны pacing-ээр засварлан нэгж тестээр (`test_live_blur_timestamp_pacing_matches_real_duration`) баталгаажуулав; харин бодит вебкамер дээр энэ шинэчилсэн бичилтийг дахин бичиж туршаагүй.
+
+---
+
+## 6. Нүүрнээс өөр хэрэглээ (карт болон самбарын бичиг)
+
+[blur_regions.py](blur_regions.py) болон [PlanarRegionTracker](faceblur/region_tracker.py) нь эхний кадрт заасан дурын 4 булан бүхий бүсийг SIFT RANSAC + forward–backward Lucas–Kanade-аар дагаж, бүс халхлагдсан эсвэл кадраас гарсан үед маскыг унтраан хоосон дэвсгэрийг хөндөлгүй үлдээдэг.
+
+### 6.1 Хөдөлж буй төлбөрийн карт (`Pexels 8421355`, `00:01.20–00:08.12`, `6.92 с`)
+
+![Хөдөлж буй карт: халхлалт ба гараар дахин сонгосны дараах бүдгэрүүлэлт](results/gifs/card_blur_demo.gif)
+
+Гар картыг бүтэн халхалсан `#30–#134` (`105` кадр) хэсэгт маск унтарч, карт буцаж ил гарсан `#135` (`5.40 с`) кадр дээр дөрвөн буланг **нэг удаа гараар дахин сонгосны** (`--quad-at`, `manual_reanchor`) дараа эргэлтийг төгсгөл хүртэл алдаагүй дагуулав. Автомат шалгалтаар бүх `173` кадрын (`1280×720`, `25 fps`) ил харагдсан `68` кадрт бүдгэрч (`reselect_events: [135]`, `#135`-аас хойш `NCC = 0.963..0.998`, `max_outside_pixels_changed = 0`), сонгосон `8` кадрыг (`#0, #16, #29, #75, #130, #135, #156, #172`) нүдээр тулгаж шалгасан — [card_blur_demo.mp4](results/videos/card_blur_demo.mp4) · [Харьцуулсан PNG (#156)](results/images/card_comparison.png) · [card_run_stats.json](results/csv/card_run_stats.json) · [card_track.csv](results/csv/card_track.csv) · [эх сурвалж](SOURCES.md#1-бодит-туршилтын-видеонууд).
+
+### 6.2 Самбар дээрх бичиг (`Pexels 6062485`, `00:06.16–00:12.16`, `6.00 с`)
+
+![Самбар дээрх бичиг: кадраас гартал тасралтгүй дагасан бүдгэрүүлэлт](results/gifs/board_blur_demo.gif)
+
+Анхны кадрт `"BACKLOG"` бичгийн дөрвөн буланг сонгосны дараа самбар 3D эргэж зүүн ирмэгээр кадраас гартал (`#0–#130`, `131` кадр) **дахин сонголтгүй** (`reselect_events: []`, `visible NCC = 0.617..1.000`) тасралтгүй дагаж, самбар гарсан `#131–#149` (`19` кадр)-т маск унтарсан. Автомат шалгалтаар бүх `150` кадрт (`1280×720`, `25 fps`) `max_outside_pixels_changed = 0`, сонгосон `8` кадрыг (`#0, #27, #54, #67, #94, #121, #130, #145`) нүдээр шалгасан — [board_blur_demo.mp4](results/videos/board_blur_demo.mp4) · [Харьцуулсан PNG (#67)](results/images/board_comparison.png) · [board_run_stats.json](results/csv/board_run_stats.json) · [board_track.csv](results/csv/board_track.csv) · [эх сурвалж](SOURCES.md#1-бодит-туршилтын-видеонууд).

@@ -1,0 +1,27 @@
+{
+  "input": "results/local_only/board_input.mp4",
+  "output": "results/videos/board_blur_demo.mp4",
+  "input_width": 1280,
+  "input_height": 720,
+  "input_fps": 25.0,
+  "output_width": 1280,
+  "output_height": 720,
+  "output_fps": 25.0,
+  "frames_read": 150,
+  "frames_written": 150,
+  "output_duration_sec": 6.0,
+  "tracked_frames": 131,
+  "lost_frames": 19,
+  "reselect_events": [],
+  "method_counts": {
+    "init": 1,
+    "lk_optical_flow": 128,
+    "sift_homography": 2,
+    "lost_occluded_or_exit": 19
+  },
+  "total_mask_pixels": 3279227,
+  "total_rect_pixels": 3934111,
+  "outside_mask_verified": true,
+  "max_outside_pixels_changed": 0,
+  "elapsed_sec": 19.34
+}
